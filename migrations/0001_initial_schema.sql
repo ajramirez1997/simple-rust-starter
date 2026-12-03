@@ -4,12 +4,14 @@ CREATE TABLE users (
     email TEXT NOT NULL,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin')),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     email_verified_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE UNIQUE INDEX users_email_lower_idx ON users (LOWER(email));
+CREATE INDEX users_created_at_id_idx ON users (created_at DESC, id);
 
 CREATE TABLE sessions (
     id UUID PRIMARY KEY,

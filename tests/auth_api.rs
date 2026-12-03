@@ -123,8 +123,13 @@ async fn authentication_security_and_documentation_contract() {
         .expect("authenticated user request");
     assert_eq!(current.status(), StatusCode::OK);
     let current_json = body_json(current).await;
-    assert_eq!(current_json["data"]["name"], "Starter User");
-    assert!(!current_json["data"]["email_verified"].as_bool().unwrap());
+    assert_eq!(current_json["data"]["user"]["name"], "Starter User");
+    assert!(
+        !current_json["data"]["user"]["email_verified"]
+            .as_bool()
+            .unwrap()
+    );
+    assert_eq!(current_json["data"]["csrf_token"], csrf_token);
 
     let updated_profile = router
         .clone()

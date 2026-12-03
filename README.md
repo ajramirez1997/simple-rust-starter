@@ -119,7 +119,7 @@ CI creates an isolated PostgreSQL test service and runs these checks plus `cargo
 | `MIGRATIONS_DIR` | No | `./migrations`; directory used by the runtime migration runner |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | No | `20` per client IP for authentication, token confirmation, and authenticated auth routes |
 | `SMTP_HOST` | Email flows | SMTP hostname; leave all SMTP variables unset to disable outbound email |
-| `SMTP_PORT` | Email flows | SMTP port, typically `587` for STARTTLS |
+| `SMTP_PORT` | Email flows | SMTP port: `587` for STARTTLS (recommended) or `465` for implicit TLS |
 | `SMTP_USERNAME` | Email flows | SMTP authentication username |
 | `SMTP_PASSWORD` | Email flows | SMTP authentication password; configure as a deployment secret |
 | `SMTP_FROM_EMAIL` | Email flows | Verified sender mailbox |
@@ -127,7 +127,7 @@ CI creates an isolated PostgreSQL test service and runs these checks plus `cargo
 
 Production startup fails if CORS origins are absent or invalid; production origins must use HTTPS. Configure a TLS-terminating reverse proxy and set explicit frontend origins. Database TLS settings should follow the deployment provider's PostgreSQL requirements.
 
-SMTP uses STARTTLS. Configure all five `SMTP_*` variables together in `.env` or the deployment secret manager; the first configured CORS origin is used as the frontend base URL in email links. Without SMTP, registration and profile editing still work, but verification links cannot be sent; password-reset requests return `503 Service temporarily unavailable`.
+SMTP uses STARTTLS on port `587` (or implicit TLS on port `465`). Configure all five `SMTP_*` variables together in `.env` or the deployment secret manager; the first configured CORS origin is used as the frontend base URL in email links. Without SMTP, registration and profile editing still work, but verification links cannot be sent; password-reset requests return `503 Service temporarily unavailable`.
 
 ## HTTP API
 
@@ -135,7 +135,7 @@ SMTP uses STARTTLS. Configure all five `SMTP_*` variables together in `.env` or 
 - `GET /ready`: readiness with a PostgreSQL connectivity check; failure detail is not returned.
 - `POST /api/v1/auth/register`: create member account and issue a session.
 - `POST /api/v1/auth/login`: generic credential failure and session rotation.
-- `GET /api/v1/auth/me`: current user, including email verification status.
+- `GET /api/v1/auth/me`: current user and the session's CSRF token, including email verification status.
 - `PATCH /api/v1/auth/me`: update the authenticated user's name/email; changing email clears verification and sends a new link when SMTP is configured.
 - `POST /api/v1/auth/logout`: revoke current session; requires CSRF header.
 - `POST /api/v1/auth/password/change`: verify current password, rotate session and revoke the user's other sessions.

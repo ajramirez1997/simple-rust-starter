@@ -73,7 +73,15 @@ async fn send(
             AppError::Internal
         })?;
 
-    let transport = AsyncSmtpTransport::<Tokio1Executor>::relay(&smtp.host)
+    // Port 465 uses implicit TLS, while 587 (and others) start in plaintext and
+    // upgrade via STARTTLS. Using `relay` for 587 fails the handshake with
+    // "received corrupt message of type InvalidContentType".
+    let builder = if smtp.port == 465 {
+        AsyncSmtpTransport::<Tokio1Executor>::relay(&smtp.host)
+    } else {
+        AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&smtp.host)
+    };
+    let transport = builder
         .map_err(|error| {
             tracing::error!(error = %error, "invalid SMTP relay configuration");
             AppError::ServiceUnavailable

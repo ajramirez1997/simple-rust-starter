@@ -19,7 +19,7 @@ use crate::{
     handlers::health_handler,
     handlers::{
         admin_user_handler,
-        auth_handler::{self, EmptyData, LoginData, VerificationRequestData},
+        auth_handler::{self, CurrentSessionData, EmptyData, LoginData, VerificationRequestData},
     },
 };
 
@@ -66,9 +66,11 @@ use crate::{
         AdminUserListResponse,
         AdminUsersPagination,
         LoginData,
+        CurrentSessionData,
         VerificationRequestData,
         EmptyData
         , ApiResponse<LoginData>,
+        ApiResponse<CurrentSessionData>,
         ApiResponse<UserResponse>,
         ApiResponse<ProfileUpdateData>,
         ApiResponse<AdminUserCreateData>,

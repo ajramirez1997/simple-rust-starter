@@ -32,6 +32,12 @@ pub struct LoginData {
 }
 
 #[derive(Serialize, ToSchema)]
+pub struct CurrentSessionData {
+    user: UserResponse,
+    csrf_token: String,
+}
+
+#[derive(Serialize, ToSchema)]
 pub struct EmptyData {}
 
 #[derive(Serialize, ToSchema)]
@@ -144,16 +150,19 @@ pub async fn login(
 #[utoipa::path(
     get,
     path = "/api/v1/auth/me",
-    responses((status = 200, description = "Current authenticated user", body = ApiResponse<UserResponse>))
+    responses((status = 200, description = "Current authenticated user and CSRF token", body = ApiResponse<CurrentSessionData>))
 )]
 pub async fn current_user(
     State(state): State<AppState>,
     Extension(authenticated): Extension<AuthenticatedUser>,
-) -> Result<Json<ApiResponse<UserResponse>>, AppError> {
+) -> Result<Json<ApiResponse<CurrentSessionData>>, AppError> {
     let user = auth_service::current_user(&state.pool, &authenticated).await?;
     Ok(Json(ApiResponse::success(
         "Request completed successfully",
-        user_response(&user)?,
+        CurrentSessionData {
+            user: user_response(&user)?,
+            csrf_token: authenticated.csrf_token,
+        },
     )))
 }
 
